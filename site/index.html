@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang=ko><head><meta charset=utf8><link rel=manifest href=manifest.webmanifest><link rel=icon type=image/png href=icons/icon-192.png><link rel=apple-touch-icon href=icons/apple-touch-icon.png><meta name=theme-color content="#1f3a52"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="창과방패"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>창과방패</title>
 <meta name="claude:search" content="온비드 공매 물건(압류·국유·수탁·공유재산)을 지역, 용도, 가격, 할인율, 유찰 횟수로 걸러 보는 검색 목록입니다. 물건을 누르면 가격, 평당가, 입찰가 계산기, 지도·등기 바로가기, 메모가 담긴 상세 창이 열립니다. 관심물건을 별표로 모아 볼 수 있는 회원용 공매 물건 검색기입니다.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -88,6 +88,8 @@ td.st{width:40px;padding:4px 0 0 6px}
 .gate p{margin:0 0 16px;color:var(--muted)}
 .gate form{display:flex;gap:8px} .gate input{flex:1}
 .gate .err{color:var(--spear);margin-top:10px;min-height:20px;font-size:13px}
+.gate .applink{display:block;margin-top:8px;padding:9px;text-align:center;border:1px solid var(--steel);border-radius:3px;color:var(--steel);text-decoration:none;font-weight:700}
+.stamp .applink{display:inline-block;color:var(--steel);font-weight:700;text-decoration:none;padding:2px 0}
 tbody tr{cursor:pointer} tbody tr:hover td{background:color-mix(in srgb,var(--steel) 7%,transparent)}
 tbody tr.sel td{background:color-mix(in srgb,var(--spear) 9%,transparent)}
 .ov{position:fixed;inset:0;z-index:20;background:rgba(10,18,26,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
@@ -153,6 +155,7 @@ textarea{width:100%;min-height:64px;padding:8px;background:var(--surface);color:
     <button class="primary" type="submit">입장</button>
   </form>
   <div class="err" id="gateErr" role="alert"></div>
+  <a class="applink" href="install.html" hidden>📲 앱으로 설치하기</a>
 </div>
 
 <div class="wrap" id="app" hidden>
@@ -162,6 +165,7 @@ textarea{width:100%;min-height:64px;padding:8px;background:var(--surface);color:
       <p>공매 전용 물건 검색 · 압류재산 / 국유재산 / 수탁재산 / 공유재산</p>
     </div>
     <div class="stamp">자료 기준 <b id="updated">불러오는 중</b>
+      <div><a class="applink" href="install.html" hidden>📲 앱 설치</a></div>
     </div>
   </header>
   <div class="stale" id="stale" role="alert" hidden></div>
@@ -237,6 +241,13 @@ textarea{width:100%;min-height:64px;padding:8px;background:var(--surface);color:
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+<script src="inapp.js"></script>
+<script>
+/* 설치 링크와 오프라인 저장은 앱 주소(웹 서버)에서 열었을 때만. 설치해서 연 화면에는 링크를 보이지 않는다. */
+(function(){ if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname)) return;
+  if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)) Array.prototype.forEach.call(document.querySelectorAll(".applink"),function(a){a.hidden=false;});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){}); })();
+</script>
 <script>
 /* columns: 0 관리번호,1 재산유형,2 대분류,3 중분류,4 소분류,5 물건명,6 시도,7 시군구,8 감정가,9 최저입찰가,10 유찰,11 입찰시작,12 입찰마감,13 기관,14 토지㎡,15 건물㎡,16 처분방식,17 상태,
    18 온비드물건번호,19 공매조건번호,20 공고번호,21 입찰방식,22 경쟁방식,23 입찰구분,24 명도책임,25 배분요구종기,26 최초입찰가,27 수정일,28 임대방식,29 임대기간,30 공동,31 대리,32 수의,33 금액기준,34 읍면동,35 집행기관 */
@@ -502,7 +513,7 @@ function freshness(){
 }
 function load(){
 $("msg").hidden=false; $("msg").textContent="공매 물건을 불러오는 중입니다. 처음에는 몇 초 걸릴 수 있습니다.";
-fetch("data/items.json").then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+fetch("data/items.json",{cache:"no-cache"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
   META=d.meta; freshness();
   var by=new Map();
   d.rows.forEach(function(r){ r.priv=(r[9]!==0&&r[9]!==""&&r[9]!=null&&!/[0-9]/.test(String(r[9]))); r[8]=num(r[8]); r[9]=num(r[9]); r[10]=num(r[10]); r[14]=num(r[14]); r[15]=num(r[15]); r[26]=num(r[26]);

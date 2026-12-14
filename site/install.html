@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>앱 설치 · 창과방패</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1f3a52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="창과방패">
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--ink:#14202b;--sub:#5b6876;--line:#d9dee4;--main:#1f3a52;--mainInk:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161d;--card:#17212b;--ink:#e6ebf0;--sub:#97a4b1;--line:#2a3744;--main:#8db4d6;--mainInk:#0f161d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:15px;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(28px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+header img{width:56px;height:56px;flex:none}
+h1{margin:0;font-size:20px;line-height:1.3}h1 small{display:block;font-size:13px;font-weight:400;color:var(--sub)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+h2{margin:0 0 6px;font-size:16px}ol{margin:0;padding-left:22px}
+.btn{display:block;width:100%;min-height:50px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:700;text-align:center;text-decoration:none;padding:12px;margin-bottom:8px;cursor:pointer}
+.btn.main{background:var(--main);border-color:var(--main);color:var(--mainInk)}
+.hint{font-size:13px;color:var(--sub);margin:6px 0 0}
+.qr{width:min(240px,100%);margin:0 auto;background:#fff;border-radius:6px;padding:4px}.qr svg{display:block;width:100%;height:auto}
+.url{text-align:center;font-weight:700;margin:8px 0 10px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icons/icon-192.png" alt="" width="56" height="56"><h1>창과방패 앱 설치<small>무료 · 앱스토어 없이 설치합니다</small></h1></header>
+
+  <section>
+    <button type="button" class="btn main" id="btnInstall">📲 설치</button>
+    <a class="btn" href="./">앱 열기 (설치 없이 쓰기)</a>
+    <p class="hint" id="installNote" role="status">안드로이드는 위 설치 버튼, 아이폰은 아래 순서로 설치합니다.</p>
+  </section>
+
+  <section id="iosSteps">
+    <h2>아이폰 · 아이패드</h2>
+    <ol><li><b>Safari</b>로 이 페이지를 엽니다.</li><li><b>공유</b> 버튼(네모에 위 화살표)을 누릅니다.</li><li><b>홈 화면에 추가</b> → <b>추가</b>를 누릅니다.</li></ol>
+    <p class="hint">설치한 앱에서는 닉네임을 한 번 더 입력합니다. Safari에서 담아 둔 ★ 관심물건과 메모는 앱으로 옮겨지지 않습니다.</p>
+  </section>
+
+  <section id="androidSteps">
+    <h2>안드로이드</h2>
+    <ol><li><b>크롬</b> 또는 삼성 인터넷으로 이 페이지를 엽니다.</li><li>위의 <b>설치</b> 버튼을 누릅니다.</li><li>버튼이 안 되면 <b>⋮</b> 메뉴 → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.</li></ol>
+  </section>
+
+  <section>
+    <h2>다른 회원에게 알려 주기</h2>
+    <div class="qr"><!--QR--><svg role="img" aria-label="앱 주소 QR 코드" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" class="segno"><path fill="#fff" d="M0 0h41v41h-41z"/><path class="qrline" stroke="#000" d="M4 4.5h7m2 0h1m1 0h2m1 0h1m2 0h5m1 0h1m2 0h7m-33 1h1m5 0h1m1 0h2m1 0h1m6 0h1m1 0h1m2 0h2m1 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m2 0h2m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h1m2 0h4m3 0h2m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h2m4 0h2m2 0h1m3 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m3 0h1m1 0h1m4 0h4m3 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-24 1h1m1 0h1m1 0h1m3 0h2m1 0h1m2 0h2m-24 1h3m1 0h2m2 0h1m5 0h1m1 0h3m1 0h1m1 0h1m6 0h2m-32 1h1m1 0h3m2 0h3m1 0h5m2 0h2m1 0h3m2 0h2m1 0h4m-29 1h3m1 0h1m2 0h1m1 0h1m3 0h1m4 0h4m1 0h3m1 0h2m-32 1h1m1 0h3m1 0h1m1 0h1m3 0h4m1 0h2m3 0h1m2 0h2m1 0h1m1 0h1m-32 1h3m1 0h3m1 0h4m2 0h1m1 0h1m1 0h2m4 0h2m1 0h3m2 0h1m-33 1h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h3m2 0h1m2 0h1m6 0h1m-30 1h1m2 0h2m1 0h2m1 0h1m2 0h1m1 0h3m3 0h1m1 0h1m1 0h2m1 0h1m-30 1h1m1 0h1m1 0h1m3 0h1m2 0h1m1 0h4m2 0h3m1 0h1m1 0h2m1 0h3m-30 1h1m3 0h3m1 0h2m4 0h2m1 0h2m1 0h3m1 0h2m1 0h3m-31 1h3m1 0h2m2 0h1m2 0h2m2 0h1m1 0h2m2 0h4m1 0h1m1 0h2m1 0h2m-32 1h1m2 0h1m1 0h3m2 0h3m2 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h2m-32 1h4m1 0h1m2 0h1m6 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h1m3 0h1m-33 1h1m2 0h4m3 0h1m2 0h1m3 0h1m1 0h2m1 0h1m6 0h2m-31 1h1m1 0h3m2 0h2m1 0h3m1 0h1m2 0h2m4 0h1m2 0h1m3 0h1m1 0h1m-30 1h5m1 0h2m2 0h1m3 0h1m3 0h3m2 0h2m1 0h4m-32 1h2m1 0h1m3 0h1m2 0h3m1 0h1m2 0h2m3 0h4m5 0h1m-33 1h1m1 0h7m3 0h1m1 0h3m1 0h1m1 0h1m2 0h6m2 0h1m-24 1h2m1 0h1m2 0h1m4 0h2m1 0h3m3 0h2m1 0h1m-32 1h7m2 0h3m1 0h3m2 0h2m2 0h3m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h2m2 0h1m1 0h2m3 0h1m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m3 0h1m4 0h1m2 0h1m1 0h1m2 0h6m1 0h1m-31 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h7m1 0h1m4 0h1m1 0h4m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h6m3 0h1m2 0h2m-28 1h1m5 0h1m1 0h3m3 0h1m1 0h4m3 0h3m1 0h2m3 0h1m-33 1h7m2 0h2m1 0h1m1 0h5m1 0h4m2 0h1m1 0h1m1 0h1"/></svg><!--/QR--></div>
+    <p class="url">https://rlackdxo2019.github.io/gongmae/</p>
+    <button type="button" class="btn" id="btnCopy">주소 복사</button>
+    <p class="hint">들어갈 때 단톡방 닉네임이 필요합니다.</p>
+  </section>
+</div>
+<script src="inapp.js"></script>
+<script>
+(function () {
+  var URL0 = 'https://rlackdxo2019.github.io/gongmae/';
+  var note = document.getElementById('installNote'), btn = document.getElementById('btnInstall'), deferred = null;
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) note.textContent = '이미 앱으로 실행 중입니다.';
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; note.textContent = '설치할 준비가 됐어요. 설치 버튼을 누르세요.'; });
+  addEventListener('appinstalled', function () { note.textContent = '설치했어요. 홈 화면의 "창과방패" 아이콘으로 여세요.'; });
+  btn.onclick = function () {
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+    note.textContent = window.CGBP_INAPP ? '지금 화면에서는 설치할 수 없어요. 맨 위 노란 안내대로 바깥 브라우저에서 열어 주세요.'
+      : ios ? '아이폰은 버튼으로 설치할 수 없어요. 아래 "아이폰 · 아이패드" 순서를 따라 주세요.'
+      : '이 브라우저에서는 버튼 설치가 안 되거나 이미 설치돼 있어요. ⋮ 메뉴의 "앱 설치" 또는 "홈 화면에 추가"를 눌러 주세요.';
+  };
+  document.getElementById('btnCopy').onclick = function () {
+    var b = this, fail = function () { b.textContent = '주소를 길게 눌러 복사하세요'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(URL0).then(function () { b.textContent = '복사했어요'; }, fail);
+    else fail();
+  };
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body>
+</html>
