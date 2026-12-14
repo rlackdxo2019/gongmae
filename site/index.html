@@ -1,0 +1,547 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>창과방패</title>
+<meta name="claude:search" content="온비드 공매 물건(압류·국유·수탁·공유재산)을 지역, 용도, 가격, 할인율, 유찰 횟수로 걸러 보는 검색 목록입니다. 물건을 누르면 가격, 평당가, 입찰가 계산기, 지도·등기 바로가기, 메모가 담긴 상세 창이 열립니다. 관심물건을 별표로 모아 볼 수 있는 회원용 공매 물건 검색기입니다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@700;900&display=swap">
+<style>
+/* Layout: sticky filter bar over a dense, sortable result list; summary first, detail after */
+:root{
+  --bg:#f3f4f6; --surface:#ffffff; --fg:#14202b; --muted:#5b6876; --line:#d9dee4;
+  --steel:#1f3a52; --spear:#b3321f; --brass:#8a6a1f; --good:#1d7a4a; --warn:#a56a00;
+  --chip:#e8edf2; --focus:#1f6fb5;
+  --serif:"Noto Serif KR","Batang",serif; --sans:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --surface:#17212b; --fg:#e6ebf0; --muted:#97a4b1; --line:#2a3744;
+  --steel:#8db4d6; --spear:#ef7a67; --brass:#d3b365; --good:#5fc58b; --warn:#e0a94a;
+  --chip:#223040; --focus:#6db1ee; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#17212b; --fg:#e6ebf0; --muted:#97a4b1; --line:#2a3744;
+  --steel:#8db4d6; --spear:#ef7a67; --brass:#d3b365; --good:#5fc58b; --warn:#e0a94a;
+  --chip:#223040; --focus:#6db1ee; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.5}
+*{box-sizing:border-box}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-bottom:16px;border-bottom:2px solid var(--steel)}
+.brand h1{font-family:var(--serif);font-weight:900;font-size:34px;letter-spacing:.04em;margin:0;line-height:1.1}
+.brand h1 .s{color:var(--spear)} .brand h1 .d{color:var(--steel)}
+.brand p{margin:4px 0 0;color:var(--muted)}
+.stamp{text-align:right;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.stamp b{color:var(--fg);font-weight:700}
+.stamp .tools{margin-top:6px;display:flex;gap:6px;justify-content:flex-end}
+.stamp .tools button{height:28px;font-size:12px;padding:0 10px}
+.kpis{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);padding:8px 14px;min-width:110px;text-align:left;height:auto;border-radius:0;font:inherit;color:inherit}
+button.kpi{cursor:pointer} button.kpi:hover{border-color:var(--steel)}
+button.kpi.on{border-color:var(--spear);box-shadow:inset 0 -3px 0 var(--spear)}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.kpi b{font-size:18px;font-variant-numeric:tabular-nums}
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.grid .wide{grid-column:span 2}
+.more{display:none} .filters.open .more{display:block}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+input,select{width:100%;min-width:0;height:36px;padding:0 8px;background:var(--surface);color:var(--fg);border:1px solid var(--line);font:inherit;border-radius:3px}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+.row2 .r{display:flex;gap:6px;flex-wrap:wrap}
+.count{color:var(--muted)} .count b{color:var(--fg)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{height:30px;border-radius:15px;padding:0 12px;font-size:13px}
+.chip.on{background:var(--steel);color:var(--bg);border-color:var(--steel)}
+button{height:34px;padding:0 12px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;cursor:pointer;border-radius:3px}
+button:hover:not(:disabled){border-color:var(--steel)} button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--steel);color:var(--bg);border-color:var(--steel)}
+.tblwrap{overflow-x:auto;margin-top:10px;border:1px solid var(--line);background:var(--surface)}
+table{width:100%;border-collapse:collapse;min-width:920px}
+th{position:sticky;top:0;text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nm{font-weight:500;overflow-wrap:anywhere;min-width:220px}
+.sub{color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:1px 8px;font-size:12px;background:var(--chip);border-radius:10px;white-space:nowrap}
+.pill.hot{background:color-mix(in srgb,var(--spear) 16%,transparent);color:var(--spear);font-weight:700}
+.pill.rent{background:color-mix(in srgb,var(--brass) 18%,transparent);color:var(--brass)}
+.pill.end{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.disc{color:var(--good);font-weight:700}
+.dd{font-weight:700} .dd.soon{color:var(--spear)} .dd.over{color:var(--muted);font-weight:400}
+.star{width:34px;height:34px;padding:0;border:0;background:transparent;font-size:19px;line-height:1;color:var(--muted)}
+.star.on{color:var(--brass)}
+td.st{width:40px;padding:4px 0 0 6px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.note{margin-top:28px;color:var(--muted);font-size:12.5px;line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+.note a{color:var(--steel)}
+.msg{padding:40px 0;text-align:center;color:var(--muted)}
+.msg button{display:block;margin:10px auto 0}
+.seg{display:flex;grid-column:1/-1}
+.seg button{flex:1;max-width:200px;height:40px;border-radius:0;font-weight:700;font-size:15px}
+.seg button+button{border-left:0}
+.seg button[aria-pressed="true"]{background:var(--steel);color:var(--bg);border-color:var(--steel)}
+.stale{margin-top:10px;padding:8px 12px;border:1px solid var(--spear);color:var(--spear);background:var(--surface);font-weight:700}
+.rounds{width:100%;min-width:0;font-size:13px}
+.rounds td{padding:5px 6px;font-variant-numeric:tabular-nums}
+.gate{max-width:420px;margin:12vh auto 0;padding:28px 24px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--spear)}
+.gate h1{font-family:var(--serif);font-weight:900;font-size:30px;margin:0 0 4px;letter-spacing:.04em}
+.gate h1 .s{color:var(--spear)} .gate h1 .d{color:var(--steel)}
+.gate p{margin:0 0 16px;color:var(--muted)}
+.gate form{display:flex;gap:8px} .gate input{flex:1}
+.gate .err{color:var(--spear);margin-top:10px;min-height:20px;font-size:13px}
+tbody tr{cursor:pointer} tbody tr:hover td{background:color-mix(in srgb,var(--steel) 7%,transparent)}
+tbody tr.sel td{background:color-mix(in srgb,var(--spear) 9%,transparent)}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(10,18,26,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
+.dlg{background:var(--surface);color:var(--fg);width:100%;max-width:760px;margin-top:4vh;border-top:3px solid var(--spear);border-radius:2px}
+.dlg header{position:sticky;top:calc(-1 * max(16px,env(safe-area-inset-top,0px)));background:var(--surface);z-index:1;display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dlg header .hb{display:flex;gap:6px;flex-shrink:0}
+.dlg h2{margin:0;font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+.dlg .body{padding:6px 18px 18px}
+.dlg h3{font-size:12px;letter-spacing:.06em;color:var(--brass);margin:18px 0 6px;text-transform:uppercase}
+dl.kv{display:grid;grid-template-columns:120px 1fr;gap:6px 12px;margin:0}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;overflow-wrap:anywhere}
+.big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acts a{display:inline-flex;align-items:center;height:34px;padding:0 12px;border:1px solid var(--steel);color:var(--steel);text-decoration:none;border-radius:3px}
+.calc{background:var(--bg);border:1px solid var(--line);padding:12px;border-radius:3px}
+.calc .cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.calc .out{margin-top:10px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.calc .out div{background:var(--surface);border:1px solid var(--line);padding:6px 10px}
+.calc .out small{display:block;color:var(--muted);font-size:11.5px}
+.calc .out b{font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:64px;padding:8px;background:var(--surface);color:var(--fg);border:1px solid var(--line);font:inherit;border-radius:3px;resize:vertical}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:18px;font-size:13px;z-index:30}
+@media (max-width:720px){
+  .brand h1{font-size:28px}.stamp{text-align:left}.stamp .tools{justify-content:flex-start}dl.kv{grid-template-columns:96px 1fr}
+  .grid .wide{grid-column:1/-1}
+  .grid{grid-template-columns:1fr 1fr;gap:6px}
+  .wrap{padding-top:10px}
+  header.top{gap:2px;padding-bottom:6px}
+  .brand h1{font-size:24px}.brand p{display:none}
+  .stamp{font-size:12px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:8px 0}
+  .kpi{min-width:0;padding:3px 6px}
+  .kpi small{font-size:11px;white-space:nowrap;letter-spacing:-.03em}
+  .kpi b{font-size:14px}
+  .filters{padding:6px 0}
+  .seg button{max-width:none}
+  .core label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .filters:not(.open) .adv{display:none}
+  .row2{margin-top:6px}
+  input,select{font-size:16px}
+  .filters{position:static}
+  .tblwrap{border:0;background:transparent}
+  table{min-width:0} thead{display:none}
+  #tbody tr{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 10px;background:var(--surface);border:1px solid var(--line);margin-bottom:8px;padding:10px 12px;position:relative}
+  #tbody td{display:block;border:0;padding:0}
+  #tbody td.st{position:absolute;right:4px;top:4px;width:auto;padding:0}
+  #tbody td.k{grid-column:1/-1;padding-right:36px}
+  #tbody td.nm{grid-column:1/-1;min-width:0;margin:4px 0 6px}
+  #tbody td.num{text-align:left}
+  #tbody td[data-l]::before{content:attr(data-l);display:block;color:var(--muted);font-size:11px;font-weight:400}
+  #tbody td.mg,#tbody td.na{display:none}
+  #tbody td.per{grid-column:1/-1;margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media print{.filters,.pager,.kpis,.stamp .tools,.st{display:none}}
+</style>
+
+<div class="gate" id="gate" hidden>
+  <h1><span class="s">창</span>과<span class="d">방패</span></h1>
+  <p>단톡방 회원 전용입니다. 단톡방에서 쓰는 닉네임을 입력하세요.</p>
+  <form id="gateForm" autocomplete="off">
+    <input id="nick" type="text" placeholder="닉네임" aria-label="닉네임" maxlength="40">
+    <button class="primary" type="submit">입장</button>
+  </form>
+  <div class="err" id="gateErr" role="alert"></div>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <h1><span class="s">창</span>과<span class="d">방패</span></h1>
+      <p>공매 전용 물건 검색 · 압류재산 / 국유재산 / 수탁재산 / 공유재산</p>
+    </div>
+    <div class="stamp">자료 기준 <b id="updated">불러오는 중</b>
+    </div>
+  </header>
+  <div class="stale" id="stale" role="alert" hidden></div>
+
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <section class="filters" id="filters" aria-label="검색 조건">
+    <div class="grid">
+      <div class="seg" id="seg" role="group" aria-label="매각 / 임대">
+        <button type="button" data-deal="매각" aria-pressed="true">매각</button><button type="button" data-deal="임대" aria-pressed="false">임대</button><button type="button" data-deal="" aria-pressed="false">전체</button>
+      </div>
+      <select id="deal" hidden aria-label="매각 / 임대"><option value="">전체</option><option selected>매각</option><option>임대</option></select>
+      <div class="wide core"><label for="q">주소·물건명·기관 검색 (띄어쓰기로 AND, -단어로 제외)</label><input id="q" type="search" placeholder="예: 대전 유성구 아파트 -지분"></div>
+      <div class="core"><label for="sido">시·도</label><select id="sido"><option value="">시·도 전체</option></select></div>
+      <div class="core"><label for="sgg">시·군·구</label><select id="sgg" disabled><option value="">시·군·구</option></select></div>
+      <div class="adv"><label for="kind">재산유형</label><select id="kind"><option value="">전체</option></select></div>
+      <div class="adv"><label for="use">용도</label><select id="use"><option value="">전체</option></select></div>
+      <div class="adv"><label for="sort">정렬</label>
+        <select id="sort"><option value="end">입찰 마감 임박순</option><option value="disc">감정가 대비 할인율 높은순</option><option value="min">최저입찰가 낮은순</option><option value="minhi">최저입찰가 높은순</option><option value="fail">유찰 많은순</option><option value="ppy">평당 최저가 낮은순</option><option value="new">최근 등록·수정순</option></select></div>
+      <div class="more"><label for="fail">유찰 횟수</label>
+        <select id="fail"><option value="">전체</option><option value="0">신건 (0회)</option><option value="1">1회 이상</option><option value="2">2회 이상</option><option value="3">3회 이상</option><option value="5">5회 이상</option></select></div>
+      <div class="more"><label for="price">최저입찰가</label>
+        <select id="price"><option value="">전체</option><option value="0-1000">1천만 원 이하</option><option value="0-5000">5천만 원 이하</option><option value="5000-10000">5천만~1억</option><option value="10000-30000">1억~3억</option><option value="30000-100000">3억~10억</option><option value="100000-">10억 이상</option></select></div>
+      <div class="more" id="discBox"><label for="disc">할인율 (감정가 대비)</label>
+        <select id="disc"><option value="">전체</option><option value="20">20% 이상</option><option value="30">30% 이상</option><option value="50">50% 이상 (반값 이하)</option><option value="70">70% 이상</option></select></div>
+      <div class="more"><label for="state">진행 상태</label>
+        <select id="state"><option value="open">진행·예정만</option><option value="">마감 포함 전체</option></select></div>
+      <div class="more"><label for="way">전자 / 현장 입찰</label><select id="way"><option value="">전체</option></select></div>
+      <div class="more"><label for="share">지분 물건</label>
+        <select id="share"><option value="">전체</option><option value="ex">지분 제외</option><option value="only">지분만</option></select></div>
+    </div>
+    <div class="chips" id="chips" aria-label="빠른 조건">
+      <button type="button" class="chip" data-chip="apt">아파트</button>
+      <button type="button" class="chip" data-chip="fav">★ 관심물건</button>
+      <button type="button" class="chip adv" data-chip="soon">7일 내 마감</button>
+      <button type="button" class="chip adv" data-chip="half">반값 이하</button>
+      <button type="button" class="chip adv" data-chip="fail3">3회 이상 유찰</button>
+      <button id="moreBtn" class="chip" type="button" aria-expanded="false">조건 더보기</button>
+    </div>
+    <div class="row2">
+      <span class="count" id="count" aria-live="polite"></span>
+      <span class="r adv">
+        <button id="csv" type="button">엑셀용 복사</button>
+        <button id="reset" type="button">조건 초기화</button>
+      </span>
+    </div>
+  </section>
+
+  <div class="tblwrap" id="tblwrap" hidden>
+    <table>
+      <thead><tr>
+        <th aria-label="관심"></th><th>재산 · 용도</th><th>소재지 · 물건</th><th class="num">감정가</th><th class="num" id="thmin">최저입찰가</th>
+        <th class="num">할인율</th><th class="num">평당 최저가</th><th class="num">유찰</th><th>입찰 기간</th><th>관리번호</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div class="msg" id="msg">공매 물건을 불러오는 중입니다.</div>
+  <div class="pager" id="pager" hidden>
+    <button id="prev" type="button">이전</button><span id="pageinfo"></span><button id="next" type="button">다음</button>
+  </div>
+
+  <div class="ov" id="ov" hidden role="dialog" aria-modal="true" aria-labelledby="dtitle">
+    <div class="dlg" id="dlg"></div>
+  </div>
+
+  <p class="note">
+    출처: 한국자산관리공사 온비드 OpenAPI (공공데이터포털, 이용허락범위 제한 없음). 처음 화면은 입찰 중이거나 예정인 물건만 보여 줍니다. 마감된 물건은 ‘조건 더보기 → 진행 상태 → 마감 포함 전체’에서 볼 수 있습니다. 같은 물건의 여러 입찰 회차는 한 건으로 묶어, 지금 회차의 가격을 보여 줍니다.
+    이 페이지는 정보 제공용이며 입찰 자격, 권리분석, 낙찰 후 인수 조건은 반드시 <a href="https://www.onbid.co.kr" target="_blank" rel="noopener">온비드</a> 공고 원문과 물건관리번호로 확인하세요.
+    임대 물건의 금액은 빌리는 값(임대료)이라 감정가 비교·할인율·평당가를 계산하지 않습니다. 평당가와 입찰가 계산기, 보증금 추정은 참고용 계산이며 실제 보증금률과 조건은 공고마다 다릅니다.
+    관심물건과 메모는 이 기기 브라우저에만 저장됩니다. 투자 판단과 결과의 책임은 이용자에게 있습니다.
+  </p>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+/* columns: 0 관리번호,1 재산유형,2 대분류,3 중분류,4 소분류,5 물건명,6 시도,7 시군구,8 감정가,9 최저입찰가,10 유찰,11 입찰시작,12 입찰마감,13 기관,14 토지㎡,15 건물㎡,16 처분방식,17 상태,
+   18 온비드물건번호,19 공매조건번호,20 공고번호,21 입찰방식,22 경쟁방식,23 입찰구분,24 명도책임,25 배분요구종기,26 최초입찰가,27 수정일,28 임대방식,29 임대기간,30 공동,31 대리,32 수의,33 금액기준,34 읍면동,35 집행기관 */
+var PAGE=50, ALL=[], GROUPS=[], META={counts:{}}, VIEW=[], page=1, PY=3.305785;
+var $=function(id){return document.getElementById(id)};
+function store(k,v){ try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||"null"); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; } }
+var FAV=store("cgbp_fav")||{};   /* 관리번호 -> {t:저장시각, m:메모} */
+function isFav(r){ return !!FAV[r[0]]; }
+function num(v){ if(typeof v==="number") return isFinite(v)?v:0; var n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,"")); return isFinite(n)?n:0; }
+function won(n,r){ if(r&&r.priv) return "비공개"; if(!n) return "-"; if(n<0) return "-"+won(-n);
+  if(n<1e6) return n.toLocaleString()+"원";
+  var t=Math.round(n/1e4), e=Math.floor(t/1e4), m=t%1e4;
+  if(e&&m) return e+"억 "+m.toLocaleString()+"만"; if(e) return e+"억"; return m.toLocaleString()+"만"; }
+function isRent(r){ return r[16]==="임대"; }
+function minLabel(r){ return isRent(r)?"임대료":"최저입찰가"; }
+function dt(s){ return s&&s.length>=12 ? s.slice(0,4)+"."+s.slice(4,6)+"."+s.slice(6,8)+" "+s.slice(8,10)+":"+s.slice(10,12) : "-"; }
+function ddn(s){ if(!s||s.length<8) return null; var d=new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8)), t=new Date(); t.setHours(0,0,0,0); return Math.round((d-t)/864e5); }
+function closed(r){ if(r[17]==="입찰마감") return true; if(!r[12]||r[12].length<12) return false;
+  var e=new Date(+r[12].slice(0,4),+r[12].slice(4,6)-1,+r[12].slice(6,8),+r[12].slice(8,10),+r[12].slice(10,12)); return e<new Date(); }
+function dday(r){ if(closed(r)) return "마감"; var n=ddn(r[12]); return n==null?"":(n<=0?"D-day":"D-"+n); }
+function discount(r){ return (!isRent(r)&&r[8]>0&&r[9]>0&&!r.priv) ? Math.max(0, Math.round((1-r[9]/r[8])*100)) : 0; }
+function baseArea(r){ return r[15]>0?r[15]:(r[14]>0?r[14]:0); }
+function ppy(r){ var a=baseArea(r); return (!isRent(r)&&a>0&&r[9]>0&&!r.priv)? r[9]/(a/PY) : 0; }
+function isShare(r){ return /지분/.test(r[5]); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
+function fill(sel, vals, all){ var el=$(sel), cur=el.value; el.innerHTML='<option value="">'+(all||"전체")+'</option>'+vals.map(function(v){return '<option>'+esc(v)+'</option>'}).join(""); if(vals.indexOf(cur)>=0) el.value=cur; }
+function uniq(rows,i){ var m={}; rows.forEach(function(r){ if(r[i]) m[r[i]]=(m[r[i]]||0)+1 }); return Object.keys(m).sort(function(a,b){return m[b]-m[a]||a.localeCompare(b,"ko")}); }
+function toast(t,ms){ var el=$("toast"); el.textContent=t; el.hidden=false; clearTimeout(toast.h); toast.h=setTimeout(function(){el.hidden=true},ms||1800); }
+/* 온비드 자료는 같은 물건이 입찰 회차마다 한 줄씩 온다. 관리번호로 묶어 아직 마감 전인 가장 빠른 회차를 대표로 쓴다. */
+function pickRound(g){ for(var i=0;i<g.length;i++) if(!closed(g[i])) return g[i]; return g[g.length-1]; }
+function pickAll(){ ALL=GROUPS.map(function(g,i){ var r=pickRound(g); r.idx=i; r.rounds=g; return r; }); }
+function fillSgg(){ var s=$("sido").value, v=s?uniq(ALL.filter(function(r){return r[6]===s}),7):[];
+  fill("sgg", v, !s?"시·군·구":"시·군·구 전체"); $("sgg").disabled=!v.length; }
+function isMobile(){ return window.matchMedia("(max-width:720px)").matches; }
+function copy(t,done){ function fb(){ var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta); ta.select(); var ok=false; try{ok=document.execCommand("copy")}catch(e){} ta.remove(); ok?done():toast("복사하지 못했습니다"); }
+  try{ navigator.clipboard.writeText(t).then(done,fb); }catch(e){ fb(); } }
+
+var FIELDS=["q","kind","deal","sido","sgg","use","sort","fail","price","disc","state","way","share"], CHIP={};
+function saveState(){ var s={}; FIELDS.forEach(function(id){ s[id]=$(id).value }); s.chip=CHIP; s.v=2; store("cgbp_filters",s); }
+function paintControls(){
+  var deal=$("deal").value, rentOnly=deal==="임대";
+  Array.prototype.forEach.call(document.querySelectorAll("#seg button"),function(b){ b.setAttribute("aria-pressed",b.getAttribute("data-deal")===deal); });
+  $("discBox").hidden=rentOnly; document.querySelector("[data-chip=half]").hidden=rentOnly;
+  Array.prototype.forEach.call($("sort").options,function(o){ if(o.value==="disc"||o.value==="ppy"){ o.hidden=o.disabled=rentOnly; } });
+  var mn=rentOnly?"임대료":"최저입찰가";
+  $("thmin").textContent=mn; document.querySelector("label[for=price]").textContent=mn;
+  $("sort").querySelector("[value=min]").textContent=mn+" 낮은순"; $("sort").querySelector("[value=minhi]").textContent=mn+" 높은순";
+  paintMore(); }
+function paintMore(){
+  var open=$("filters").classList.contains("open"), n=0;
+  var ids=["fail","price","state","way","share"].concat(rentOnlyNow()?[]:["disc"]); if(isMobile()) ids=ids.concat(["kind","use","sort"]);
+  ids.forEach(function(id){ var def=id==="sort"?"end":id==="state"?"open":""; if($(id).value!==def) n++; });
+  if(isMobile()) ["soon","half","fail3"].forEach(function(c){ if(CHIP[c]&&!(c==="half"&&rentOnlyNow())) n++; });
+  $("moreBtn").textContent=open?"조건 접기":"조건 더보기"+(n?" ("+n+")":""); $("moreBtn").classList.toggle("on",!open&&n>0); }
+function rentOnlyNow(){ return $("deal").value==="임대"; }
+
+function apply(keepPage){
+  pickAll();
+  var rentOnly=$("deal").value==="임대";
+  if(rentOnly&&($("sort").value==="disc"||$("sort").value==="ppy")) $("sort").value="end";
+  var q=$("q").value.trim().toLowerCase(), kind=$("kind").value, deal=$("deal").value, sido=$("sido").value, sgg=$("sgg").value, use=$("use").value,
+      fail=$("fail").value, price=$("price").value, sort=$("sort").value, disc=+$("disc").value||0, state=$("state").value, way=$("way").value, share=$("share").value,
+      lo=0, hi=Infinity, inc=[], exc=[];
+  if(price){ var p=price.split("-"); lo=(+p[0]||0)*1e4; hi=p[1]?(+p[1])*1e4:Infinity; }
+  if(q) q.split(/\s+/).forEach(function(t){ if(t.charAt(0)==="-"&&t.length>1) exc.push(t.slice(1)); else if(t) inc.push(t); });
+  if(rentOnly) disc=0; else if(CHIP.half) disc=Math.max(disc,50);
+  if(CHIP.fail3&&(fail===""||+fail<3)) fail="3";
+  if(CHIP.fav){ deal=""; state=""; }   /* 관심물건은 매각·임대, 마감 여부와 상관없이 모두 */
+  VIEW=ALL.filter(function(r){
+    if(state==="open"&&closed(r)) return false;
+    if(CHIP.fav&&!isFav(r)) return false;
+    if(CHIP.soon){ var n=ddn(r[12]); if(closed(r)||n==null||n>7) return false; }
+    if(kind&&r[1]!==kind) return false; if(deal&&r[16]!==deal) return false; if(sido&&r[6]!==sido) return false; if(sgg&&r[7]!==sgg) return false;
+    if(CHIP.apt&&r[4]!=="아파트") return false;
+    if(use&&r[3]!==use) return false; if(fail!==""&&r[10]<+fail) return false; if(way&&r[23]!==way) return false;
+    if(share==="ex"&&isShare(r)) return false; if(share==="only"&&!isShare(r)) return false;
+    if(price&&(r.priv||!(r[9]>0&&r[9]>=lo&&r[9]<=hi))) return false;
+    if(disc&&discount(r)<disc) return false;
+    if(inc.length||exc.length){ var hay=r.hay||(r.hay=(r[5]+" "+r[2]+" "+r[3]+" "+r[4]+" "+r[13]+" "+r[6]+" "+r[7]+" "+r[0]).toLowerCase());
+      for(var i=0;i<inc.length;i++) if(hay.indexOf(inc[i])<0) return false;
+      for(var j=0;j<exc.length;j++) if(hay.indexOf(exc[j])>=0) return false; }
+    return true; });
+  var BIG=Number.MAX_VALUE;
+  VIEW.sort(function(a,b){
+    if(sort==="disc") return (isRent(a)?-1:discount(a))<(isRent(b)?-1:discount(b))?1:(isRent(a)?-1:discount(a))>(isRent(b)?-1:discount(b))?-1:0;
+    if(sort==="min") return (a.priv||!a[9]?BIG:a[9])-(b.priv||!b[9]?BIG:b[9]); if(sort==="minhi") return (b.priv?-1:b[9])-(a.priv?-1:a[9]);
+    if(sort==="fail") return b[10]-a[10];
+    if(sort==="ppy") return (ppy(a)||BIG)-(ppy(b)||BIG);
+    if(sort==="new") return String(b[27])<String(a[27])?-1:String(b[27])>String(a[27])?1:0;
+    var ca=closed(a), cb=closed(b); if(ca!==cb) return ca?1:-1;
+    return a[12]<b[12]?-1:a[12]>b[12]?1:0; });
+  if(!keepPage) page=1; paintControls(); render(); kpis(); saveState(); paintChips();
+}
+
+function paintChips(){ Array.prototype.forEach.call(document.querySelectorAll("[data-chip]"),function(b){ var on=!!CHIP[b.getAttribute("data-chip")]; b.classList.toggle("on",on); b.setAttribute("aria-pressed",on); });
+  var fc=ALL.filter(isFav).length; document.querySelector("[data-chip=fav]").textContent="★ 관심물건"+(fc?" "+fc:""); }
+
+function row(r){
+  var dd=dday(r), n=ddn(r[12]), soon=dd==="마감"?" over":((n!=null&&n<=3)?" soon":"");
+  var d=discount(r), area=[], pp=ppy(r); if(r[14]>0) area.push("토지 "+r[14].toLocaleString()+"㎡"); if(r[15]>0) area.push("건물 "+r[15].toLocaleString()+"㎡");
+  var fav=isFav(r), rent=isRent(r), na=rent?" na":"", later=r.rounds.filter(function(x){return x!==r&&!closed(x)}).length;
+  return "<tr tabindex='0' data-i='"+r.idx+"'>"+
+    "<td class='st'><button type='button' class='star"+(fav?" on":"")+"' data-fav='"+r.idx+"' aria-pressed='"+fav+"' aria-label='관심물건 "+(fav?"해제":"추가")+"'>"+(fav?"★":"☆")+"</button></td>"+
+    "<td class='k'><span class='pill'>"+esc(r[1])+"</span> "+(r[16]==="임대"?"<span class='pill rent'>임대</span> ":"")+(dd==="마감"?"<span class='pill end'>마감</span>":"")+
+      "<div class='sub'>"+esc(r[3]||r[2])+(r[4]?" · "+esc(r[4]):"")+"</div></td>"+
+    "<td class='nm'>"+esc(r[5])+"<div class='sub'>"+esc(r[13])+(area.length?" · "+area.join(", "):"")+(FAV[r[0]]&&FAV[r[0]].m?" · 📝 "+esc(FAV[r[0]].m.slice(0,30)):"")+"</div></td>"+
+    "<td class='num"+na+"' data-l='감정가'>"+(rent?"-":won(r[8]))+"</td><td class='num' data-l='"+minLabel(r)+"'><b>"+won(r[9],r)+"</b></td>"+
+    "<td class='num"+na+"' data-l='할인율'>"+(d>0?"<span class='disc'>"+d+"%</span>":"-")+"</td>"+
+    "<td class='num"+na+"' data-l='평당 최저가'>"+(pp?won(Math.round(pp)):"-")+"</td>"+
+    "<td class='num' data-l='유찰'>"+(r[10]>=3?"<span class='pill hot'>"+r[10]+"회</span>":r[10]>0?r[10]+"회":"신건")+"</td>"+
+    "<td class='per' style='white-space:nowrap'>"+dt(r[11])+"<br>~ "+dt(r[12])+" <span class='dd"+soon+"'>"+dd+"</span>"+(later?"<div class='sub'>뒤 회차 "+later+"개 예정</div>":"")+"</td>"+
+    "<td class='sub mg' style='white-space:nowrap'>"+esc(r[0])+"</td></tr>";
+}
+
+function render(){
+  $("count").innerHTML="검색 결과 <b>"+VIEW.length.toLocaleString()+"</b>건"+(CHIP.fav?" (매각·임대, 마감 포함)":"");
+  var pages=Math.max(1,Math.ceil(VIEW.length/PAGE)); if(page>pages) page=pages;
+  var rows=VIEW.slice((page-1)*PAGE, page*PAGE);
+  $("tbody").innerHTML=rows.map(row).join("");
+  $("tblwrap").hidden=!rows.length; $("msg").hidden=!!rows.length;
+  if(!rows.length) $("msg").textContent=CHIP.fav&&!ALL.some(isFav)?"아직 관심물건이 없습니다. 목록의 ☆를 눌러 담으세요.":"조건에 맞는 물건이 없습니다. 조건을 줄여 보세요.";
+  $("pager").hidden=VIEW.length<=PAGE; $("pageinfo").textContent=page+" / "+pages;
+  $("prev").disabled=page<=1; $("next").disabled=page>=pages;
+}
+
+/* 메모가 있는 관심물건은 한 번 더 눌러야 지운다(실수로 메모를 잃지 않게). 지우지 않았으면 false */
+function toggleFav(r){ var f=FAV[r[0]];
+  if(f){ if(f.m&&f.m.trim()&&!(toggleFav.ask===r[0]&&Date.now()-toggleFav.at<4000)){ toggleFav.ask=r[0]; toggleFav.at=Date.now(); toast("메모가 있습니다. 한 번 더 누르면 메모까지 지워집니다",3500); return false; }
+    delete FAV[r[0]]; toggleFav.ask=null; }
+  else FAV[r[0]]={t:Date.now(),m:""};
+  store("cgbp_fav",FAV); return true; }
+
+function yn(v){ return v==="Y"?"가능":v==="N"?"불가":"-"; }
+function d8(s){ s=String(s||""); var c=s.replace(/[^0-9]/g,""); return c.length>=8 ? c.slice(0,4)+"."+c.slice(4,6)+"."+c.slice(6,8) : (s||"-"); }
+function kv(pairs){ return "<dl class='kv'>"+pairs.filter(function(p){return p[1]!==""&&p[1]!=null}).map(function(p){return "<dt>"+p[0]+"</dt><dd>"+p[1]+"</dd>"}).join("")+"</dl>"; }
+function addrOf(r){ var a=String(r[5]).replace(/\(.*?\)/g," ").replace(/\s+/g," ").trim();
+  var m=a.match(/^(.*?(?:산\s?)?\d+(?:-\d+)?)(?:\s|,|$)/); return (m?m[1]:a).slice(0,80); }
+function pyeong(m2){ return (m2/PY).toLocaleString(undefined,{maximumFractionDigits:1}); }
+function shareText(r){ var d=discount(r), pp=ppy(r), rent=isRent(r);
+  return "[창과방패 공매] "+r[1]+(r[16]?" · "+r[16]:"")+"\n"+r[5]+"\n"+
+    (rent?"임대료 "+won(r[9],r):"감정가 "+won(r[8])+" → 최저 "+won(r[9],r)+(d?" ("+d+"%↓)":""))+" · 유찰 "+(r[10]>0?r[10]+"회":"신건")+"\n"+
+    (baseArea(r)?(r[15]>0?"건물 ":"토지 ")+baseArea(r)+"㎡("+pyeong(baseArea(r))+"평)"+(pp?" · 평당 "+won(Math.round(pp)):"")+"\n":"")+
+    "입찰 "+dt(r[11])+" ~ "+dt(r[12])+" "+dday(r)+"\n관리번호 "+r[0]; }
+function roundsTable(r){ if(r.rounds.length<2) return "";
+  return "<h3>회차별 일정</h3><p class='sub' style='margin:0 0 4px'>앞 회차에서 낙찰되지 않으면 다음 회차가 열립니다.</p><table class='rounds'><tbody>"+
+    r.rounds.map(function(x){ return "<tr style='cursor:default'><td>"+dt(x[11]).slice(5)+" ~ "+dt(x[12]).slice(5)+(x===r?" <b>(지금 보는 회차)</b>":closed(x)?" <span class='sub'>마감</span>":"")+"</td><td class='num'>"+won(x[9],x)+"</td></tr>"; }).join("")+
+    "</tbody></table>"; }
+
+var lastFocus=null;
+function openDetail(i){
+  var r=ALL[i]; if(!r) return; lastFocus=document.activeElement;
+  var d=discount(r), area=[], pp=ppy(r); if(r[14]>0) area.push("토지 "+r[14].toLocaleString()+"㎡ ("+pyeong(r[14])+"평)"); if(r[15]>0) area.push("건물 "+r[15].toLocaleString()+"㎡ ("+pyeong(r[15])+"평)");
+  var addr=addrOf(r), ea=encodeURIComponent(addr), fav=isFav(r), memo=(FAV[r[0]]&&FAV[r[0]].m)||"";
+  var depDefault=r[1]==="압류재산"?10:5;
+  var h="<header><h2 id='dtitle'>"+esc(r[5])+"</h2><div class='hb'><button type='button' id='dfav' aria-pressed='"+fav+"'>"+(fav?"★ 관심 해제":"☆ 관심 추가")+"</button><button type='button' id='dclose' aria-label='닫기'>닫기</button></div></header><div class='body'>"+
+   "<h3>가격</h3><dl class='kv'><dt>"+minLabel(r)+"</dt><dd class='big'>"+(r.priv?"비공개":!r[9]?"-":won(r[9])+(r[9]>=1e6?"원<span class='sub'> ("+r[9].toLocaleString()+"원)</span>":""))+"</dd>"+
+   (isRent(r)?"<dt>안내</dt><dd>빌리는 값(임대료)입니다. 사는 값이 아니라서 감정가 비교·할인율·평당가를 계산하지 않습니다. 기간과 납부 방식은 공고문을 확인하세요.</dd>":
+   "<dt>감정가</dt><dd>"+(r[8]?r[8].toLocaleString()+"원":"-")+"</dd>"+
+   "<dt>할인율</dt><dd>"+(d>0?"<span class='disc'>감정가 대비 "+d+"%</span> (감정가의 "+(100-d)+"%)":"-")+"</dd>")+
+   (pp?"<dt>평당 최저가</dt><dd>"+won(Math.round(pp))+" <span class='sub'>("+(r[15]>0?"건물":"토지")+" 면적 기준, ㎡당 "+Math.round(r[9]/baseArea(r)).toLocaleString()+"원)</span></dd>":"")+
+   (r[26]>0?"<dt>최초 입찰가</dt><dd>"+r[26].toLocaleString()+"원</dd>":"")+
+   "<dt>유찰 횟수</dt><dd>"+(r[10]>0?r[10]+"회":"신건")+"</dd></dl>"+
+   (r.priv?"":"<h3>입찰가 계산기</h3><div class='calc'><div class='cg'>"+
+     "<div><label for='cbid'>내 입찰가 (원)</label><input id='cbid' inputmode='numeric' value='"+r[9].toLocaleString()+"'></div>"+
+     "<div><label for='cdep'>보증금률</label><select id='cdep'><option value='10'"+(depDefault===10?" selected":"")+">10%</option><option value='5'"+(depDefault===5?" selected":"")+">5%</option><option value='20'>20%</option></select></div>"+
+     "<div><label for='cdb'>보증금 기준</label><select id='cdb'><option value='min'"+(depDefault===10?" selected":"")+">최저입찰가</option><option value='bid'"+(depDefault===5?" selected":"")+">내 입찰가</option></select></div>"+
+     (isRent(r)?"":"<div><label for='cmk'>내가 본 시세 (선택, 원)</label><input id='cmk' inputmode='numeric' placeholder='예: 150,000,000'></div>")+
+     "</div><div class='out' id='cout'></div>"+
+     "<p class='sub' style='margin:8px 0 0'>보증금률은 통상값(압류재산 최저입찰가의 10%, 국·공유재산 입찰금액의 5%)을 기본으로 넣었습니다. 실제 비율은 공고문을 따르세요.</p></div>")+
+   roundsTable(r)+
+   "<h3>입찰 일정</h3>"+kv([["상태",esc(r[17])+(closed(r)&&r[17]!=="입찰마감"?" (마감 시각 지남)":"")],["입찰 시작",dt(r[11])],["입찰 마감",dt(r[12])+" "+dday(r)],["배분요구 종기",r[25]?d8(r[25]):""]])+
+   "<h3>물건 정보</h3>"+kv([["재산유형",esc(r[1])],["용도",esc([r[2],r[3],r[4]].filter(Boolean).join(" > "))],
+     ["소재지",esc([r[6],r[7],r[34]].filter(Boolean).join(" "))],["면적",area.join(", ")||"-"],["처분방식",esc(r[16])],
+     ["임대방식",esc(r[28]&&r[28]!=="None"?r[28]:"")],["임대기간",r[29]&&r[29]!=="-"?esc(r[29]):""],["지분 여부",isShare(r)?"<b style='color:var(--spear)'>지분 물건</b> (공유자 우선매수, 분할 문제 확인)":""]])+
+   "<h3>입찰 조건</h3>"+kv([["입찰구분",esc(r[23])],["입찰방식",esc(r[21])],["경쟁방식",esc(r[22])],["금액 기준",esc(r[33])],
+     ["공동입찰",yn(r[30])],["대리입찰",yn(r[31])],["수의계약",yn(r[32])],["명도책임",esc(r[24])]])+
+   "<h3>기관</h3>"+kv([["의뢰기관",esc(r[13])],["집행기관",esc(r[35])]])+
+   "<h3>식별 번호</h3>"+kv([["물건관리번호",esc(r[0])],["온비드 물건번호",esc(String(r[18]))],["공고번호",esc(String(r[20]))],["공매조건번호",esc(String(r[19]))],["정보 수정일",d8(r[27])]])+
+   "<h3>현장·권리 조사 바로가기</h3><p class='sub' style='margin:0'>검색어: "+esc(addr)+"</p>"+
+   "<div class='acts'>"+
+     "<a href='https://map.kakao.com/?q="+ea+"' target='_blank' rel='noopener'>카카오맵</a>"+
+     "<a href='https://map.naver.com/p/search/"+ea+"' target='_blank' rel='noopener'>네이버지도</a>"+
+     "<a href='https://www.eum.go.kr/web/am/amMain.jsp' target='_blank' rel='noopener'>토지이음 (이용계획)</a>"+
+     "<a href='https://www.iros.go.kr' target='_blank' rel='noopener'>인터넷등기소</a>"+
+     "<a href='https://rt.molit.go.kr' target='_blank' rel='noopener'>실거래가</a>"+
+     "<a href='https://www.onbid.co.kr' target='_blank' rel='noopener'>온비드 열기</a></div>"+
+   "<div class='acts'><button type='button' id='dcopy' class='primary'>관리번호 복사</button><button type='button' id='dshare'>단톡방 공유 문구 복사</button><button type='button' id='daddr'>주소 복사</button></div>"+
+   "<h3>내 메모</h3><textarea id='dmemo' placeholder='현장 조사, 권리 메모, 입찰 계획 등 (관심물건에 저장, 이 기기에만 보관)'>"+esc(memo)+"</textarea>"+
+   "<p class='sub' style='margin:12px 0 0'>온비드가 제공한 목록 기본정보입니다. 권리관계, 인수 조건, 입찰 자격은 온비드 공고 원문에서 반드시 확인하세요.</p></div>";
+  $("dlg").innerHTML=h; $("ov").hidden=false; document.body.style.overflow="hidden";
+  $("dclose").focus(); $("dclose").onclick=closeDetail;
+  $("dfav").onclick=function(){ if(!toggleFav(r)) return; var f=isFav(r); this.textContent=f?"★ 관심 해제":"☆ 관심 추가"; this.setAttribute("aria-pressed",f); toast(f?"관심물건에 담았습니다":"관심물건에서 뺐습니다"); render(); paintChips(); };
+  $("dcopy").onclick=function(){ var b=this; copy(r[0],function(){ b.textContent="복사됨"; setTimeout(function(){b.textContent="관리번호 복사"},1500); }); };
+  $("dshare").onclick=function(){ copy(shareText(r),function(){ toast("공유 문구를 복사했습니다"); }); };
+  $("daddr").onclick=function(){ copy(addr,function(){ toast("주소를 복사했습니다"); }); };
+  $("dmemo").oninput=function(){ var v=this.value; if(!FAV[r[0]]){ if(!v.trim()) return; FAV[r[0]]={t:Date.now(),m:""}; $("dfav").textContent="★ 관심 해제"; $("dfav").setAttribute("aria-pressed",true); }
+    FAV[r[0]].m=v; store("cgbp_fav",FAV); clearTimeout(openDetail.h); openDetail.h=setTimeout(function(){ render(); paintChips(); },400); };
+  if(!r.priv){
+    var calc=function(){ var bid=num($("cbid").value), mk=$("cmk")?num($("cmk").value):0, rent=isRent(r), rate=+$("cdep").value/100, base=$("cdb").value==="min"?r[9]:bid, o=[];
+      o.push(["최저가 대비", bid&&r[9]?(bid>=r[9]?"+":"")+((bid/r[9]-1)*100).toFixed(1)+"%":"-"]);
+      if(!rent) o.push(["감정가 대비", bid&&r[8]?((bid/r[8])*100).toFixed(1)+"%":"-"]);
+      o.push(["입찰보증금 (추정)", base?Math.ceil(base*rate).toLocaleString()+"원":"-"]);
+      if(!rent&&baseArea(r)&&bid) o.push(["입찰가 평당", won(Math.round(bid/(baseArea(r)/PY)))]);
+      if(mk&&bid) o.push(["시세 대비", ((bid/mk)*100).toFixed(1)+"% (차액 "+won(mk-bid)+")"]);
+      if(bid&&bid<r[9]) o.push(["주의","<span style='color:var(--spear)'>최저입찰가보다 낮음</span>"]);
+      $("cout").innerHTML=o.map(function(x){return "<div><small>"+x[0]+"</small><b>"+x[1]+"</b></div>"}).join(""); };
+    var fmt=function(){ var c=this.selectionStart, L=this.value.length, n=num(this.value); this.value=n?n.toLocaleString():""; try{ var p=c+(this.value.length-L); this.setSelectionRange(p,p);}catch(e){} calc(); };
+    $("cbid").oninput=fmt; if($("cmk")) $("cmk").oninput=fmt; $("cdep").onchange=calc; $("cdb").onchange=calc; calc();
+  }
+}
+function closeDetail(){ $("ov").hidden=true; document.body.style.overflow=""; if(CHIP.fav) apply(true); var s=document.querySelector("tr.sel"); if(s) s.classList.remove("sel"); if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)) lastFocus.focus(); }
+$("tbody").addEventListener("click",function(e){
+  var st=e.target.closest("[data-fav]"); if(st){ e.stopPropagation(); var r=ALL[+st.getAttribute("data-fav")]; if(!toggleFav(r)) return; toast(isFav(r)?"관심물건에 담았습니다":"관심물건에서 뺐습니다"); if(CHIP.fav) apply(true); else { render(); paintChips(); } return; }
+  var tr=e.target.closest("tr"); if(!tr) return; var s=document.querySelector("tr.sel"); if(s) s.classList.remove("sel"); tr.classList.add("sel"); openDetail(+tr.getAttribute("data-i")); });
+$("tbody").addEventListener("keydown",function(e){ if((e.key==="Enter"||e.key===" ")&&e.target.tagName==="TR"){ e.preventDefault(); e.target.click(); } });
+$("ov").addEventListener("click",function(e){ if(e.target===$("ov")) closeDetail(); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&!$("ov").hidden) closeDetail(); });
+
+function kpis(){
+  var deal=$("deal").value, kind=$("kind").value;
+  var open=ALL.filter(function(r){return !closed(r)&&(!deal||r[16]===deal)});
+  var h=[["",(deal||"전체")+" 물건",open.length.toLocaleString()+"건",false]];
+  Object.keys(META.counts).forEach(function(k){ h.push(["kind:"+k,k,open.filter(function(r){return r[1]===k}).length.toLocaleString()+"건",kind===k]); });
+  var soon=open.filter(function(r){var n=ddn(r[12]);return n!=null&&n<=7}).length;
+  h.push(["chip:soon","7일 내 마감",soon.toLocaleString()+"건",!!CHIP.soon]);
+  if(deal!=="임대") h.push(["chip:half","반값 이하",open.filter(function(r){return discount(r)>=50}).length.toLocaleString()+"건",!!CHIP.half]);
+  $("kpis").innerHTML=h.map(function(x){return "<button type='button' class='kpi"+(x[3]?" on":"")+"' data-k='"+esc(x[0])+"'><small>"+esc(x[1])+"</small><b>"+x[2]+"</b></button>"}).join("");
+}
+$("kpis").addEventListener("click",function(e){ var b=e.target.closest("[data-k]"); if(!b) return; var k=b.getAttribute("data-k");
+  if(k==="") { resetAll(true); return; }
+  if(k.indexOf("kind:")===0){ var v=k.slice(5); $("kind").value=$("kind").value===v?"":v; }
+  else if(k.indexOf("chip:")===0){ var c=k.slice(5); CHIP[c]=!CHIP[c]; }
+  apply(); $("filters").scrollIntoView({block:"start"}); });
+
+FIELDS.forEach(function(id){
+  $(id).addEventListener(id==="q"?"input":"change", function(){
+    if(id==="sido") fillSgg();
+    if(id==="use"&&$("use").value&&$("use").value!=="주거용건물") CHIP.apt=false;
+    if(id==="q"){ clearTimeout(apply.h); apply.h=setTimeout(apply,180); return; }
+    apply(); });
+});
+$("seg").addEventListener("click",function(e){ var b=e.target.closest("[data-deal]"); if(!b) return; $("deal").value=b.getAttribute("data-deal"); CHIP.fav=false; apply(); });
+$("chips").addEventListener("click",function(e){ var b=e.target.closest("[data-chip]"); if(!b) return; var c=b.getAttribute("data-chip"); CHIP[c]=!CHIP[c];
+  if(c==="apt"&&CHIP.apt&&$("use").value!=="주거용건물") $("use").value="";
+  apply(); });
+function resetAll(keepDeal){ var deal=$("deal").value; FIELDS.forEach(function(id){$(id).value=""}); $("deal").value=keepDeal===true?deal:"매각"; $("sort").value="end"; $("state").value="open"; CHIP={}; fillSgg(); apply(); }
+$("reset").addEventListener("click",function(){ resetAll(); });
+$("moreBtn").addEventListener("click",function(e){ e.stopPropagation(); var f=$("filters"), o=!f.classList.contains("open"); f.classList.toggle("open",o); this.setAttribute("aria-expanded",o); store("cgbp_more",o); paintMore(); });
+window.addEventListener("resize",paintMore);
+$("prev").addEventListener("click",function(){page--;render();$("filters").scrollIntoView({block:"start"})});
+$("next").addEventListener("click",function(){page++;render();$("filters").scrollIntoView({block:"start"})});
+$("csv").addEventListener("click",function(){
+  if(!VIEW.length){ toast("복사할 물건이 없습니다"); return; }
+  var head=["관리번호","재산유형","처분방식","대분류","중분류","소분류","물건명","시도","시군구","감정가","최저입찰가(임대는 임대료)","할인율(%)","토지㎡","건물㎡","평당최저가","유찰","입찰시작","입찰마감","상태","전자/현장","기관","관심","메모"];
+  var q=function(v){ return String(v==null?"":v).replace(/[\t\r\n]+/g," "); };
+  var lines=[head.join("\t")].concat(VIEW.map(function(r){ return [r[0],r[1],r[16],r[2],r[3],r[4],r[5],r[6],r[7],r[8]||"",r.priv?"비공개":r[9],discount(r)||"",r[14]||"",r[15]||"",Math.round(ppy(r))||"",r[10],dt(r[11]),dt(r[12]),r[17],r[23],r[13],isFav(r)?"Y":"",(FAV[r[0]]&&FAV[r[0]].m)||""].map(q).join("\t"); }));
+  copy(lines.join("\n"),function(){ toast(VIEW.length.toLocaleString()+"건을 복사했습니다. 엑셀에 붙여넣으세요"); }); });
+
+function freshness(){
+  var u=String(META.updated||""), t=new Date(u.replace(" ","T")+":00+09:00").getTime(), h=(Date.now()-t)/36e5;
+  $("updated").textContent=u||"-";
+  if(!isFinite(h)||h>30){ $("stale").textContent=isFinite(h)?"주의: 이 자료는 "+(h<48?Math.floor(h)+"시간":Math.floor(h/24)+"일")+" 전 것입니다. 그 사이 낙찰·취소·변경된 물건이 있을 수 있으니 온비드에서 꼭 확인하세요.":"주의: 자료 기준 시각을 알 수 없습니다. 온비드에서 꼭 확인하세요."; $("stale").hidden=false; }
+}
+function load(){
+$("msg").hidden=false; $("msg").textContent="공매 물건을 불러오는 중입니다. 처음에는 몇 초 걸릴 수 있습니다.";
+fetch("data/items.json").then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+  META=d.meta; freshness();
+  var by=new Map();
+  d.rows.forEach(function(r){ r.priv=(r[9]!==0&&r[9]!==""&&r[9]!=null&&!/[0-9]/.test(String(r[9]))); r[8]=num(r[8]); r[9]=num(r[9]); r[10]=num(r[10]); r[14]=num(r[14]); r[15]=num(r[15]); r[26]=num(r[26]);
+    var g=by.get(r[0]); if(g) g.push(r); else by.set(r[0],[r]); });
+  GROUPS=Array.from(by.values());
+  GROUPS.forEach(function(g){ g.sort(function(a,b){ return a[12]<b[12]?-1:a[12]>b[12]?1:0; }); });
+  pickAll();
+  fill("kind",uniq(ALL,1)); fill("sido",uniq(ALL,6),"시·도 전체"); fill("use",uniq(ALL,3)); fill("way",uniq(ALL,23));
+  var s=store("cgbp_filters");
+  if(s){ ["kind","sido","use","way"].forEach(function(id){ if(s[id]!=null) $(id).value=s[id]; });
+    /* 예전 화면이 자동 저장한 '전체'는 고른 값이 아니므로 매각을 기본으로 */
+    if(s.deal==="매각"||s.deal==="임대"||(s.deal===""&&s.v===2)) $("deal").value=s.deal;
+    CHIP=s.chip||{}; if(CHIP.sale){ $("deal").value="매각"; delete CHIP.sale; }
+    fillSgg();
+    ["q","sgg","sort","fail","price","disc","state","share"].forEach(function(id){ if(s[id]!=null) $(id).value=s[id]; });
+    if(!$("state").value&&s.state!=="") $("state").value="open"; if(!$("sort").value) $("sort").value="end"; }
+  else fillSgg();
+  if(store("cgbp_more")){ $("filters").classList.add("open"); $("moreBtn").setAttribute("aria-expanded",true); }
+  apply();
+}).catch(function(e){ console.error(e); $("msg").hidden=false; $("msg").innerHTML="데이터를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.<button type='button' id='retry'>다시 불러오기</button>"; $("retry").onclick=load; $("updated").textContent="-"; });
+}
+
+/* 입장 확인: 단톡방 회원 닉네임(변환값만 보관). 보안 기능이 아니라 회원용 입구다. 회원 추가 시 이 목록에 변환값을 더한다. */
+var MEMBERS=["dcc080768267f5d139b1c3be1a10a6c2bae5ae393c7df830c91f3f6253980f9d","4337eee6c9bbd0afc4028c111f02434039044c2807196e091c37a56f229dce93","7751bb7b7a0497aaefcad46bc6180f454bbfe964d20787e65a18c9a4d9b1ab48","985858428bbe8f2aa4e084c7ffcbd9f07b9c75b362bf388513ad1419349282d0","a6f8489401ec1c9d333cc68895a3265ce3b7b9ffd4164ad6eaa7f4f84a39930d","68e4002bd7a9d567c0133f576065291a130b547da257abbe20a3dad8906e0675","a06bcfb38c713fe21fdff327809c44bc2cd5308c4bd1e0354e9e78e715f282c7","83ba3228e0b7a70f95ae90814b2bde2baeb3064b649c2f3de3190bb742a71071","e0278913230e25b1348c51048beee621c00ebff9cf752a7c09e88d28b0d6b195","6c5a3979f3215023c9d28b380879d8310ec881d1f390afd4aae5d7486d1d85b2","4b44d2a4283f732f4a304a3692faa7a3d232b1139974401f55f7d6ba76c50c49","6212093ddbf7a4fc0d782429fcad78149b1eb8274eb1de7183551a27fd55a65e","12413fc95117c114bd121de4c8e927fa7ef64ecc5d13255c242a43648c219349","38e5e4aa2d3a72bb370e442fe27faaa893bb49699748b669124d15224a9a7e57","2a586816b72d02653a740322688a0f6302948f133466260f3f025e6e98a0b53e","aa46286a462de8753a99fd50fafb518b81da931e4eb4a1f5a45bfebd43ccc3f2","6eb5717e315945becae1721d67f6a352afe7e06134d0b6aaf746a9c67684382d","305b805bac17f09750556be4c88a23d6c2650b7278020cf1be24f01659d6111b","ae3b3878e04f7571ad34917393a2161fa08e0f3f1051b0a3571ec85a0a9fc5ba","3c15fc1a3d6938c310f459d2558c35f4a46e66b8f098833f29c8b9d447d795df","a7f520c3bbe6c0f845035eb12122a501c1ff83bc6450ae5bfae59e124449c9e1","6526fbb3abec7d61d0ff9ec7eb16b65109e52a5653a72c365e0ffd1515a48285","424384966119e8e72f67b2c36bd9f1b8901d00d649e0a9bf7431ea9e7253fac1","9fda5c7bb3e37845aa7dd66795f4006f75bc8f4637051767f63c8ff683076223","9101a046a87458996b6e865ae22dbf4461971ee2129c6262fe42467e13067015","ff33b1d8dccb3a86fad0a21a7bc5a0b26df74aa2db8bd965c1d2b9ea4b4f71bb","25b21edaccc55082d2b41cf71a40eddf5702e34642b893bf14944b7c797b382c","1dfb8d4dbeba9472f132ebe2d84705c0e061f8a167bb1c5137bc2a2fa85eeae2","1d9b72d68acf381f95a85facffd5355e973d94a3700b1ceafa9b0d63a724a433"];
+function norm(s){ return s.normalize("NFC").replace(/\s+/g,"").toLowerCase(); }
+function sha(s){ return crypto.subtle.digest("SHA-256",new TextEncoder().encode("창과방패:"+norm(s))).then(function(b){
+  return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join(""); }); }
+function enter(){ $("gate").hidden=true; $("app").hidden=false; load(); }
+function check(name,remember){ return sha(name).then(function(h){
+  var ok=MEMBERS.indexOf(h)>=0; if(ok&&remember){ try{localStorage.setItem("cgbp_nick",name)}catch(e){} } return ok; }); }
+function start(){
+  if(!(window.crypto&&crypto.subtle)){ $("gate").hidden=false; $("gateErr").textContent="이 브라우저에서는 입장 확인을 할 수 없습니다. 다른 브라우저로 열어 주세요."; return; }
+  var saved=null; try{saved=localStorage.getItem("cgbp_nick")}catch(e){}
+  if(saved){ check(saved,false).then(function(ok){ if(ok) enter(); else { $("gate").hidden=false; } }); }
+  else $("gate").hidden=false;
+}
+$("gateForm").addEventListener("submit",function(e){ e.preventDefault(); var v=$("nick").value.trim(); if(!v){ $("gateErr").textContent="닉네임을 입력하세요."; return; }
+  check(v,true).then(function(ok){ if(ok) enter(); else $("gateErr").textContent="등록된 닉네임이 아닙니다. 단톡방에서 쓰는 닉네임을 정확히 입력하세요."; }); });
+start();
+</script>
+
+</body></html>
