@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang=ko><head><meta charset=utf8><link rel=manifest href=manifest.webmanifest><link rel=icon type=image/png href=icons/icon-192.png><link rel=apple-touch-icon href=icons/apple-touch-icon.png><meta name=theme-color content="#1f3a52"><meta name=mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-title content="창과방패"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>창과방패</title>
 <meta name="claude:search" content="온비드 공매 물건(압류·국유·수탁·공유재산)을 지역, 용도, 가격, 할인율, 유찰 횟수로 걸러 보는 검색 목록입니다. 물건을 누르면 가격, 평당가, 입찰가 계산기, 지도·등기 바로가기, 메모가 담긴 상세 창이 열립니다. 관심물건을 별표로 모아 볼 수 있는 회원용 공매 물건 검색기입니다.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -88,6 +88,8 @@ td.st{width:40px;padding:4px 0 0 6px}
 .gate p{margin:0 0 16px;color:var(--muted)}
 .gate form{display:flex;gap:8px} .gate input{flex:1}
 .gate .err{color:var(--spear);margin-top:10px;min-height:20px;font-size:13px}
+.gate .applink{display:block;margin-top:8px;padding:9px;text-align:center;border:1px solid var(--steel);border-radius:3px;color:var(--steel);text-decoration:none;font-weight:700}
+.stamp .applink{display:inline-block;color:var(--steel);font-weight:700;text-decoration:none;padding:2px 0}
 tbody tr{cursor:pointer} tbody tr:hover td{background:color-mix(in srgb,var(--steel) 7%,transparent)}
 tbody tr.sel td{background:color-mix(in srgb,var(--spear) 9%,transparent)}
 .ov{position:fixed;inset:0;z-index:20;background:rgba(10,18,26,.55);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 24px max(12px,env(safe-area-inset-left,0px))}
@@ -153,6 +155,7 @@ textarea{width:100%;min-height:64px;padding:8px;background:var(--surface);color:
     <button class="primary" type="submit">입장</button>
   </form>
   <div class="err" id="gateErr" role="alert"></div>
+  <a class="applink" href="install.html" hidden>📲 앱으로 설치하기</a>
 </div>
 
 <div class="wrap" id="app" hidden>
@@ -162,6 +165,7 @@ textarea{width:100%;min-height:64px;padding:8px;background:var(--surface);color:
       <p>공매 전용 물건 검색 · 압류재산 / 국유재산 / 수탁재산 / 공유재산</p>
     </div>
     <div class="stamp">자료 기준 <b id="updated">불러오는 중</b>
+      <div><a class="applink" href="install.html" hidden>📲 앱 설치</a></div>
     </div>
   </header>
   <div class="stale" id="stale" role="alert" hidden></div>
@@ -237,6 +241,13 @@ textarea{width:100%;min-height:64px;padding:8px;background:var(--surface);color:
 </div>
 <div class="toast" id="toast" hidden role="status"></div>
 
+<script src="inapp.js"></script>
+<script>
+/* 설치 링크와 오프라인 저장은 앱 주소(웹 서버)에서 열었을 때만. 설치해서 연 화면에는 링크를 보이지 않는다. */
+(function(){ if(!/^https?:$/.test(location.protocol)||/claude|anthropic/.test(location.hostname)) return;
+  if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)) Array.prototype.forEach.call(document.querySelectorAll(".applink"),function(a){a.hidden=false;});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){}); })();
+</script>
 <script>
 /* columns: 0 관리번호,1 재산유형,2 대분류,3 중분류,4 소분류,5 물건명,6 시도,7 시군구,8 감정가,9 최저입찰가,10 유찰,11 입찰시작,12 입찰마감,13 기관,14 토지㎡,15 건물㎡,16 처분방식,17 상태,
    18 온비드물건번호,19 공매조건번호,20 공고번호,21 입찰방식,22 경쟁방식,23 입찰구분,24 명도책임,25 배분요구종기,26 최초입찰가,27 수정일,28 임대방식,29 임대기간,30 공동,31 대리,32 수의,33 금액기준,34 읍면동,35 집행기관 */
@@ -502,7 +513,7 @@ function freshness(){
 }
 function load(){
 $("msg").hidden=false; $("msg").textContent="공매 물건을 불러오는 중입니다. 처음에는 몇 초 걸릴 수 있습니다.";
-fetch("data/items.json").then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
+fetch("data/items.json",{cache:"no-cache"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){
   META=d.meta; freshness();
   var by=new Map();
   d.rows.forEach(function(r){ r.priv=(r[9]!==0&&r[9]!==""&&r[9]!=null&&!/[0-9]/.test(String(r[9]))); r[8]=num(r[8]); r[9]=num(r[9]); r[10]=num(r[10]); r[14]=num(r[14]); r[15]=num(r[15]); r[26]=num(r[26]);
@@ -526,7 +537,7 @@ fetch("data/items.json").then(function(r){ if(!r.ok) throw new Error(r.status); 
 }
 
 /* 입장 확인: 단톡방 회원 닉네임(변환값만 보관). 보안 기능이 아니라 회원용 입구다. 회원 추가 시 이 목록에 변환값을 더한다. */
-var MEMBERS=["dcc080768267f5d139b1c3be1a10a6c2bae5ae393c7df830c91f3f6253980f9d","4337eee6c9bbd0afc4028c111f02434039044c2807196e091c37a56f229dce93","7751bb7b7a0497aaefcad46bc6180f454bbfe964d20787e65a18c9a4d9b1ab48","985858428bbe8f2aa4e084c7ffcbd9f07b9c75b362bf388513ad1419349282d0","a6f8489401ec1c9d333cc68895a3265ce3b7b9ffd4164ad6eaa7f4f84a39930d","68e4002bd7a9d567c0133f576065291a130b547da257abbe20a3dad8906e0675","a06bcfb38c713fe21fdff327809c44bc2cd5308c4bd1e0354e9e78e715f282c7","83ba3228e0b7a70f95ae90814b2bde2baeb3064b649c2f3de3190bb742a71071","e0278913230e25b1348c51048beee621c00ebff9cf752a7c09e88d28b0d6b195","6c5a3979f3215023c9d28b380879d8310ec881d1f390afd4aae5d7486d1d85b2","4b44d2a4283f732f4a304a3692faa7a3d232b1139974401f55f7d6ba76c50c49","6212093ddbf7a4fc0d782429fcad78149b1eb8274eb1de7183551a27fd55a65e","12413fc95117c114bd121de4c8e927fa7ef64ecc5d13255c242a43648c219349","38e5e4aa2d3a72bb370e442fe27faaa893bb49699748b669124d15224a9a7e57","2a586816b72d02653a740322688a0f6302948f133466260f3f025e6e98a0b53e","aa46286a462de8753a99fd50fafb518b81da931e4eb4a1f5a45bfebd43ccc3f2","6eb5717e315945becae1721d67f6a352afe7e06134d0b6aaf746a9c67684382d","305b805bac17f09750556be4c88a23d6c2650b7278020cf1be24f01659d6111b","ae3b3878e04f7571ad34917393a2161fa08e0f3f1051b0a3571ec85a0a9fc5ba","3c15fc1a3d6938c310f459d2558c35f4a46e66b8f098833f29c8b9d447d795df","a7f520c3bbe6c0f845035eb12122a501c1ff83bc6450ae5bfae59e124449c9e1","6526fbb3abec7d61d0ff9ec7eb16b65109e52a5653a72c365e0ffd1515a48285","424384966119e8e72f67b2c36bd9f1b8901d00d649e0a9bf7431ea9e7253fac1","9fda5c7bb3e37845aa7dd66795f4006f75bc8f4637051767f63c8ff683076223","9101a046a87458996b6e865ae22dbf4461971ee2129c6262fe42467e13067015","ff33b1d8dccb3a86fad0a21a7bc5a0b26df74aa2db8bd965c1d2b9ea4b4f71bb","25b21edaccc55082d2b41cf71a40eddf5702e34642b893bf14944b7c797b382c","1dfb8d4dbeba9472f132ebe2d84705c0e061f8a167bb1c5137bc2a2fa85eeae2","1d9b72d68acf381f95a85facffd5355e973d94a3700b1ceafa9b0d63a724a433"];
+var MEMBERS=["dcc080768267f5d139b1c3be1a10a6c2bae5ae393c7df830c91f3f6253980f9d","4337eee6c9bbd0afc4028c111f02434039044c2807196e091c37a56f229dce93","7751bb7b7a0497aaefcad46bc6180f454bbfe964d20787e65a18c9a4d9b1ab48","985858428bbe8f2aa4e084c7ffcbd9f07b9c75b362bf388513ad1419349282d0","a6f8489401ec1c9d333cc68895a3265ce3b7b9ffd4164ad6eaa7f4f84a39930d","68e4002bd7a9d567c0133f576065291a130b547da257abbe20a3dad8906e0675","a06bcfb38c713fe21fdff327809c44bc2cd5308c4bd1e0354e9e78e715f282c7","83ba3228e0b7a70f95ae90814b2bde2baeb3064b649c2f3de3190bb742a71071","e0278913230e25b1348c51048beee621c00ebff9cf752a7c09e88d28b0d6b195","6c5a3979f3215023c9d28b380879d8310ec881d1f390afd4aae5d7486d1d85b2","4b44d2a4283f732f4a304a3692faa7a3d232b1139974401f55f7d6ba76c50c49","6212093ddbf7a4fc0d782429fcad78149b1eb8274eb1de7183551a27fd55a65e","12413fc95117c114bd121de4c8e927fa7ef64ecc5d13255c242a43648c219349","38e5e4aa2d3a72bb370e442fe27faaa893bb49699748b669124d15224a9a7e57","2a586816b72d02653a740322688a0f6302948f133466260f3f025e6e98a0b53e","aa46286a462de8753a99fd50fafb518b81da931e4eb4a1f5a45bfebd43ccc3f2","6eb5717e315945becae1721d67f6a352afe7e06134d0b6aaf746a9c67684382d","305b805bac17f09750556be4c88a23d6c2650b7278020cf1be24f01659d6111b","ae3b3878e04f7571ad34917393a2161fa08e0f3f1051b0a3571ec85a0a9fc5ba","3c15fc1a3d6938c310f459d2558c35f4a46e66b8f098833f29c8b9d447d795df","a7f520c3bbe6c0f845035eb12122a501c1ff83bc6450ae5bfae59e124449c9e1","6526fbb3abec7d61d0ff9ec7eb16b65109e52a5653a72c365e0ffd1515a48285","424384966119e8e72f67b2c36bd9f1b8901d00d649e0a9bf7431ea9e7253fac1","9fda5c7bb3e37845aa7dd66795f4006f75bc8f4637051767f63c8ff683076223","9101a046a87458996b6e865ae22dbf4461971ee2129c6262fe42467e13067015","ff33b1d8dccb3a86fad0a21a7bc5a0b26df74aa2db8bd965c1d2b9ea4b4f71bb","25b21edaccc55082d2b41cf71a40eddf5702e34642b893bf14944b7c797b382c","1dfb8d4dbeba9472f132ebe2d84705c0e061f8a167bb1c5137bc2a2fa85eeae2","1d9b72d68acf381f95a85facffd5355e973d94a3700b1ceafa9b0d63a724a433","3b9d64389d35861f4fdf97b151b3adaa7da944f0d3472cfb14038da648b85485"];
 function norm(s){ return s.normalize("NFC").replace(/\s+/g,"").toLowerCase(); }
 function sha(s){ return crypto.subtle.digest("SHA-256",new TextEncoder().encode("창과방패:"+norm(s))).then(function(b){
   return Array.prototype.map.call(new Uint8Array(b),function(x){return ("0"+x.toString(16)).slice(-2)}).join(""); }); }
