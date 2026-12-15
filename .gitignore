@@ -1,3 +1,5 @@
 .env
 site/data/
 *.log
+.env.molit
+.price_cache/

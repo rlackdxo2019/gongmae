@@ -31,6 +31,19 @@ jobs:
             sleep 120
           done
           exit 1
+      - name: 지난 달 실거래가 캐시 복원
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: .price_cache
+          key: price-cache-${{ github.run_id }}
+          restore-keys: price-cache-
+      - name: 실거래가 비교 자료 수집 (실패해도 배포는 계속)
+        continue-on-error: true
+        timeout-minutes: 20
+        env:
+          MOLIT_SERVICE_KEY: ${{ secrets.MOLIT_SERVICE_KEY }}
+        run: python3 fetch_prices.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
